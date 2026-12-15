@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-brand-50: oklch(0.97 0.02 185);
+  --color-brand-100: oklch(0.93 0.04 185);
+  --color-brand-500: oklch(0.62 0.11 185);
+  --color-brand-600: oklch(0.53 0.1 185);
+  --color-brand-700: oklch(0.46 0.09 185);
+  --color-brand-900: oklch(0.3 0.06 185);
+}
+
+html {
+  font-family: var(--font-sans);
+  color: var(--color-slate-900);
+  background: var(--color-slate-50);
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes flash {
+  0%, 100% { background-color: transparent; }
+  20%, 60% { background-color: oklch(0.85 0.12 85 / 0.35); }
+}
+.animate-flash {
+  animation: flash 2.4s ease-out;
+}
