@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Card } from '../components/ui'
+import { DEMO } from '../config'
 
 const ROLES = [
   { to: '/o/city-care', title: 'Visitor', body: 'Take a token at City Care Clinic and watch your place in line live.' },
@@ -14,8 +15,9 @@ export function Home() {
     <div>
       <h1 className="text-3xl font-semibold tracking-tight">Wait anywhere, arrive on time.</h1>
       <p className="mt-2 max-w-2xl text-slate-600">
-        Pick a role to explore. With queueless-simulator running, bots staff other counters and new visitors keep
-        arriving. Try the visitor view in one tab and the staff console or display in another.
+        {DEMO
+          ? 'Pick a role to explore. With the simulator running, bots staff other counters and new visitors keep arriving. Try the visitor view in one tab and the staff console or display in another.'
+          : 'Take a token, wait wherever you like, and see live when it is nearly your turn.'}
       </p>
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {ROLES.map((r) => (

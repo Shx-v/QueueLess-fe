@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { api, auth } from '../api/client'
+import { DEMO } from '../config'
 import { useAuth, useMembership } from '../stores/auth'
 import { useSession } from '../stores/session'
 import { useStreamStatus } from '../stores/streamStatus'
@@ -52,13 +53,15 @@ export function Layout() {
   )
 }
 
+/** Demo hint in demo builds; everywhere, a warning while live updates are down */
 function DemoBar() {
   const online = useStreamStatus((s) => s.online)
+  if (online && !DEMO) return null
   return (
     <div className={clsx('text-xs', online ? 'bg-slate-900 text-slate-300' : 'bg-amber-500 text-amber-950')}>
       <div className="mx-auto max-w-6xl px-4 py-1.5">
         {online
-          ? 'Development build. Run queueless-simulator to keep the queues moving.'
+          ? 'Demo build. Sign in with a demo account, or run the simulator to keep the queues moving.'
           : 'Live updates disconnected. Reconnecting…'}
       </div>
     </div>

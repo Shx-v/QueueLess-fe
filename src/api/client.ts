@@ -1,7 +1,9 @@
-// The only module the UI calls for data: queueless-api over REST, plus the SSE
-// stream. In dev, Vite proxies /api to the API (vite.config.ts).
+// The only module the UI calls for data: the QueueLess API over REST, plus the
+// SSE stream. In development Vite proxies /api to the API (vite.config.ts); a
+// deployed build calls VITE_API_URL directly (src/config.ts).
 // Next step per TECH_STACK: generate types from openapi.json and use openapi-fetch.
 
+import { API_BASE as BASE } from '../config'
 import { useAuth } from '../stores/auth'
 import type {
   Counter,
@@ -17,8 +19,6 @@ import type {
   ServiceSummary,
   Token,
 } from './types'
-
-const BASE = import.meta.env.VITE_API_URL ?? '/api'
 
 export class ApiError extends Error {
   status: number
@@ -37,10 +37,12 @@ async function send(path: string, body: unknown, token: string | null) {
       method: body === undefined ? 'GET' : 'POST',
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
-      credentials: 'same-origin',
+      // Send the refresh cookie to the API, also when it's on another origin
+      // (api.example.com). The API must be the same *site* for the cookie to go.
+      credentials: 'include',
     })
   } catch {
-    throw new ApiError(0, "Can't reach the server. Check that queueless-api is running.")
+    throw new ApiError(0, "Can't reach QueueLess right now. Check your connection and try again.")
   }
 }
 
@@ -128,7 +130,7 @@ export const auth = {
   reloadMe: async () => useAuth.getState().setMe(await request<Me>('/auth/me')),
   providers: () => request<{ google: boolean }>('/auth/providers'),
   /** Full-page redirect: the API sends the browser to Google and back (AUTH-02) */
-  googleUrl: (next: string) => `/api/auth/google?next=${encodeURIComponent(next)}`,
+  googleUrl: (next: string) => `${BASE}/auth/google?next=${encodeURIComponent(next)}`,
 }
 
 const org = (slug: string) => `/orgs/${encodeURIComponent(slug)}`

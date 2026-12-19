@@ -3,11 +3,12 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { auth } from '../../api/client'
 import { Button, Card } from '../../components/ui'
+import { DEMO } from '../../config'
 import { useAuth } from '../../stores/auth'
 import { GoogleButton } from './GoogleButton'
 import { inputClass, safeNext } from './shared'
 
-/** Seeded accounts (queueless-api seed.ts); password is DEMO_PASSWORD */
+/** Seeded accounts (the API's seed.ts); shown only in demo builds (src/config.ts) */
 const DEMO_ACCOUNTS = [
   { email: 'asha@citycare.test', label: 'Staff · City Care' },
   { email: 'admin@citycare.test', label: 'Org admin · City Care' },
@@ -69,9 +70,10 @@ export function Login() {
         </form>
       </Card>
 
+      {DEMO && (
       <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Demo accounts</p>
-        <p className="mt-1 text-xs text-slate-500">Click to fill the email. The password is DEMO_PASSWORD from queueless-api's .env.</p>
+        <p className="mt-1 text-xs text-slate-500">Click to fill the email. The password is the API's DEMO_PASSWORD.</p>
         <ul className="mt-3 space-y-1">
           {DEMO_ACCOUNTS.map((a) => (
             <li key={a.email}>
@@ -83,6 +85,7 @@ export function Login() {
           ))}
         </ul>
       </div>
+      )}
     </div>
   )
 }

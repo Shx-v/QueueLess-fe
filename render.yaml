@@ -1,0 +1,37 @@
+# Render Blueprint for the web app: Dashboard → New → Blueprint → pick this repo.
+# A static site: Render runs the build and serves dist/ from its CDN.
+# Spec: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: queueless-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    envVars:
+      # Vite reads these at build time; change one, then redeploy
+      - key: NODE_VERSION
+        value: "26"
+      - key: VITE_API_URL
+        sync: false # e.g. https://api.yourdomain.com/api (must be the same site as this app)
+      - key: VITE_DEMO
+        value: "false" # "true" shows the demo accounts on the sign-in page
+    routes:
+      # Single-page app: every path serves index.html, so reloading /staff works
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      # Built assets have content hashes in their names, so they can be cached for good
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
