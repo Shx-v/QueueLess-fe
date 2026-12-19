@@ -21,21 +21,26 @@ The browser only talks to `localhost:5173`, so sign-in cookies and Google sign-i
 
 ## Deploy (Render static site)
 
-`render.yaml` defines the site: Dashboard → **New → Blueprint** → this repo. Render runs `npm ci && npm run build`, serves `dist/`, sends every path to `index.html` (so reloading `/staff` works), and adds basic security headers.
+`render.yaml` defines the site. Render runs `npm ci && npm run build` and serves `dist/`, with two rewrites, in this order:
+
+1. `/api/*` → `https://queueless-be.onrender.com/api/*`: the API, forwarded through this site's own address.
+2. `/*` → `/index.html`: the single-page app, so reloading `/staff` works.
+
+The first rule is what makes sign-in work. The API's sign-in cookie is `SameSite=Strict`, and `onrender.com` is a public suffix, so `queueless-fe.onrender.com` and `queueless-be.onrender.com` are different sites: called directly, the browser would never send the cookie. Through the rewrite the browser only sees this site, exactly as with the Vite proxy in development. So **leave `VITE_API_URL` unset**; set it only if the API moves to the same site (e.g. `app.` and `api.` on your own domain).
+
+If the site was created in the dashboard rather than from the Blueprint, add the same two rules under **Redirects/Rewrites**, `/api/*` first.
+
+Settings on the API service to match:
+
+- `WEB_ORIGIN=https://queueless-fe.onrender.com,http://localhost:5173`
+- `GOOGLE_REDIRECT_URI` unset, so Google's callback is `https://queueless-fe.onrender.com/api/auth/google/callback` (through the rewrite). Register that URI in Google Cloud Console, next to `http://localhost:5173/api/auth/google/callback`.
 
 | Build variable | Value |
 |---|---|
-| `VITE_API_URL` | The API's base URL, e.g. `https://api.yourdomain.com/api` |
 | `VITE_DEMO` | `true` shows the demo accounts and demo hint; `false` (default) for real use |
+| `VITE_API_URL` | Leave unset (see above) |
 
 Vite bakes these into the build, so after changing one, redeploy.
-
-**The web app and the API must be the same site.** Sign-in uses a `SameSite=Strict` cookie set by the API, which the browser only sends to it from the same site. `app.yourdomain.com` + `api.yourdomain.com` works. Two `*.onrender.com` addresses don't: `onrender.com` is a public suffix, so each subdomain is its own site. Add your domains under **Settings → Custom Domains** on both services.
-
-Then update the API's settings on Render and redeploy it:
-
-- `WEB_ORIGIN=https://app.yourdomain.com` (CORS and post-sign-in redirects)
-- `GOOGLE_REDIRECT_URI=https://api.yourdomain.com/api/auth/google/callback`, also added as an Authorized redirect URI in Google Cloud Console
 
 Checklist before real users:
 
